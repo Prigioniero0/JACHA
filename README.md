@@ -1,107 +1,82 @@
-# JACHA Console V1.11.9 Linux
+# JACHA Console  v1.13.0
 
-CHANGELOG:
+Suite desktop cross-platform (**Electron + React + Vite**) per Network Reconnaissance, Attack Surface Mapping, Web/Vulnerability Scanning, Exploitation e Crittografia, dotata di console orchestratore interattiva (`xterm.js`) e visualizzatore topologico a grafo (`@xyflow/react`).
 
-a whole new and refined UI 
-added multiple window mode allowing you to operate with different sections at the same time
-added Bettercap section
-added cypher/encoding section
-added netcat section
-added smb enumeration section
-added sqlmap integrated section
-added whatweb in website scanner section
-added Webdir scan section with dirb, dirbuster and gobuster 
-added Hashcat section
-added a new Main Console in the main window, if opened offers the following:
- modular terminal similar to msf, choose the target, the module and run the scan
- there are 2 main scans available for now:
+> **Novità Principale:** **Windows torna pienamente supportato e potenziato!**  
+> Oltre agli strumenti nativi Windows, la **v1.13.0** introduce un **WSL2 Guided Setup Wizard** integrato per installare e usare direttamente dall’interfaccia Windows anche i tool storicamente *"Linux only"* (`SQLMap`, `Nikto`, `Gobuster`, `Dirb`, `WhatWeb`, `SMBClient`, `Subfinder`, `Metasploit`, `Bettercap`, ecc.).
 
-   surface-mapper: this is a module to scan websites, webapp and public ips, with a predifend set of tools and commands, it will log
-   everything in the main console temrinal and open a interactive graph map with the detailes and updates it in real time untill the scan 
-   is over, once finished you can click on an ip or domain element and do other scans or open sections of the application targeting 
-   that entity.
-   
-   lan-scan: this module does not need a target, just run this module and it will ask you to select the interface you want to scan, it will ask 
-   if fast or stealth scan they will use different set of commands to try avoiding detection, it will behave the same as the above scan with 
-   terminal logging and interactive map
+---
 
-In both you can export the results of the scan for reporting, laso suggesing to copy all the terminal logs cause there could be something that is not displayed in the map.
+## Changelog: dalla v1.11.19 alla v1.13.0
 
+### v1.13.0 — Ritorno Completo di Windows & Integrazione WSL2
+* **WSL2 Guided Setup Wizard (in `DEPS` → *WSL2 Setup Wizard*):**
+  * **Step 1 — Verifica Ambiente:** controlla la presenza di `wsl.exe`, le distribuzioni installate (`kali-linux`, `Ubuntu`, `Debian`) e il bridge `python3` per i terminali PTY.
+  * **Step 2 — Installazione WSL2 + Distro con 1 clic:** avvia PowerShell elevata (`wsl --install -d kali-linux` / `Ubuntu` / `Debian`) guidando l’utente in caso di riavvio necessario.
+  * **Step 3 — Provisioning Automatico Tool Pentest:** selezione a checkbox e installazione automatica dentro WSL2 (`python3`, `nmap`, `nikto`, `sqlmap`, `whatweb`, `dirb`, `gobuster`, `smbclient`, `netcat-traditional`, `whois`, `subfinder`, `hashcat`, `bettercap`, `metasploit-framework`) con log in tempo reale.
+* **Rilevamento Dipendenze `NATIVE` / `WSL2 READY`:**
+  * La schermata **System Health (`DEPS`)** verifica sia il `PATH` nativo Windows sia i binari presenti in WSL2, mostrando il badge `WSL2 READY` e il filtro dedicato `WSL2`.
+* **Moduli Sbloccati su Windows:**
+  * **Metasploit (`msfconsole`)** e **Bettercap** sono ora accessibili anche su Windows tramite WSL2 (con avviso esplicito sui limiti Layer-2 della rete NAT virtuale di WSL2 per ARP spoofing / sniffing).
+  * **SurfaceMapper** esegue automaticamente il fallback via `wsl` su Windows per `subfinder`, `assetfinder`, `whois`, `nc`, `curl`, `openssl`, `snmpwalk` e `nmap` se non presenti nel `PATH` Windows.
 
+---
 
-JACHA Console is an experimental Cybersecurity multitool for windows and linux, a work in progress to deliver different tools in a single, user friendly and cool Application. This project is developed with AI Antigravity and Chatgpt, so feedback, bugs and issues are welcome
+### v1.12.0 — Isolamento per Target, Performance & Precisione Recon
+* **Target-Scoped Output Bus (Zero Mescolamento Dati):**
+  * Gli output dei tool e le mappe di superficie vengono registrati in bucket isolati per singolo target normalizzato (`byTarget[targetKey]`), anche lavorando con più finestre aperte su target diversi.
+  * In **Workspaces & Unified Reporting** puoi selezionare tramite checkbox quali target includere nel salvataggio o nell’export (`.md`, `.html`, `.json`) e svuotare il buffer di sessione con **CLEAR BUFFER**.
+  * Il *Default Target* precompila solo i campi vuoti all’apertura dei moduli, senza sovrascrivere lavori già avviati su altri host.
+* **Active Tasks Monitor:**
+  * Nuovo drawer **ACTIVE TASKS** nel menu principale per monitorare processi di scansione e server HTTP locali attivi e terminarli singolarmente o in blocco (`STOP ALL`).
+* **Affidabilità Terminali PTY & Bridge Windows Nativo:**
+  * Eliminati i ritardi fissi (`setTimeout`) all’avvio dei terminali PTY: il comando viene inviato esattamente quando la shell è pronta.
+  * Rilevamento automatico su Windows dei binari nativi in `PATH` (`hashcat`, `ncat`, `sqlmap`, `subfinder`, ecc.) prima del fallback WSL2.
+* **SurfaceMapper con Parser Nmap XML (`-oX -`) & Quick Pivot:**
+  * Estrazione strutturata di versioni servizi, prodotto, CPE, sistema operativo e script NSE direttamente nei nodi del grafo.
+  * Azioni rapide contestuali nel pannello **Node Intelligence** (apertura diretta in `Nmap`, `WebDir`, `SQLMap`, `SMB Enumeration`, `Banner Grab`).
+* **Engine Python & Encoding Potenziati:**
+  * `advanced_recon.py`: rilevamento DNS wildcard e scansione concorrente (`ThreadPoolExecutor`) in modalità `--fast`.
+  * `web_scanner.py`: controllo concorrente di backup/subpage e gestione certificati HTTPS self-signed.
+  * `Cipher / Encoding / Inspector`: supporto UTF-8 completo (`TextEncoder`/`TextDecoder`), chiave/shift configurabili per Caesar/Vigenère, **XOR (Hex)**, **JWT Inspector** e calcolo digest **SHA-1 / SHA-256 / SHA-512**.
+* **Code-Splitting & Installer:**
+  * Caricamento lazy delle viste React (`React.lazy` + `Suspense`), riducendo il bundle iniziale da ~813 kB a ~205 kB.
+  * Supporto multi-distro in `install.sh` (`apt-get`, `dnf`, `pacman`) e aggiornamento messaggio guidato in `installer.nsh`.
 
-DEPENDENCIES
+---
 
-will be installed when running the sudo ./install.sh command
+## Requisiti & Installazione Rapida
 
-INSTALLATION
+### Windows (Windows 10 / 11 x64)
+1. Scarica ed esegui **`JACHA Console Setup 1.13.0.exe`**.
+2. Avvia **JACHA Console** e apri **`DEPS`** dal menu centrale:
+   * Verifica gli strumenti core (`nmap`, `python`).
+   * Se desideri usare su Windows anche i tool Linux (`sqlmap`, `nikto`, `gobuster`, `whatweb`, `smbclient`, `subfinder`, `metasploit`, ecc.), apri il tab **`WSL2 SETUP WIZARD`** e segui i 3 passaggi guidati.
 
-The Zip File contains the Linux Versione while the exe is the windows version.
+### Linux (Debian / Ubuntu / Kali / Fedora / Arch)
+1. Scarica ed estrai **`jacha-console-1.13.0.zip`**.
+2. Esegui l’installer:
+   ```bash
+   chmod +x install.sh
+   sudo ./install.sh
+   ```
+3. Avvia l’app dal menu applicazioni oppure da terminale con `jacha-console`.
 
-Download and extract the zip file, give it full permission and execute the sudo ./install command
-this will install the dependencies and install the application so you can run it from every terminal position
+---
 
-FEATURES:
+## Artefatti Release v1.13.0 & Checksum SHA-256
 
-Nmap integrated CLI
+Verifica l’integrità dei file scaricati confrontando l’hash SHA-256 con `SHA256SUMS-1.13.0.txt`:
 
-Website Scanner Section: 2 modes basic scanner and nikto integrated
+```text
+15bf0b581aef169e809ed69cf9513744170010cca10a73157002eb3f692625dd  JACHA Console Setup 1.13.0.exe
+33b1e82afc77614890e7b6e2ece4173e717a9c861cfa6dbf3bc210925f57818e  JACHA Console Setup 1.13.0.exe.blockmap
+5e0fd4ca20b3fd578e287df67f049e306a1b22bbda21e3518224acfe19a71fcf  jacha-console-1.13.0.zip
+```
 
-SSH Tools Section: ssh client and server config generator for windows and linux
+---
 
-HTTPS connector Section: HTTPS Client and Server config generator for windows and linux
+## Avvertenza Legale
+Questo software è destinato esclusivamente ad attività di **security assessment autorizzate**, formazione e test in ambienti controllati. L’utilizzo contro sistemi o reti senza esplicita autorizzazione è vietato.
 
-Steganography Section: Hide a file or a zip in a image or cover file and decrypt
-
-Recon Section: Whois, DNS, Reverse DNS
-
-Net-Discovery Section: discover alive hosts in a network
-
-Subdomain Section: 4 different subdomain tools, Sublist3r, knockpy, CRT.sh and a custom bruteforce tool
-
-File Crypto Section: Encrypt a file or a document with a secure password and descrypt
-
-Packet Crafter Section: send custom packets, icmp, arp, udp and tcp, and see the response
-
-Local Server Section: Spawn local server on different ports, each with its own terminal and logging
-
-Mac Change Section: change mac or ip on the system
-
-Metasploit Section (Just for Linux) integrated metasploit terminal
-
-Netcat Section: (Just for Linux) 
-
-SMB-enum Section: (Just for Linux)
-
-SQL Injection Section: (Just for Linux)
-
-Whatweb Section: (Just for Linux)
-
-Webdir Section: (Just for Linux)
-
-Hashcat Section: (Just for Linux)
-
-cypher/encoding Section: (Just for Linux)
-
-Bettercap Section Section: (Just for Linux)
-
-Main Console:  (Just for Linux)
-
-More feature will be added in future releases.
-
-Demo
-https://www.youtube.com/watch?v=waDQChjVkrw
-
-All suggestions, issues and bugs are welcomed, since i'm not a programmer and this is made with the help of 2 different AIs (For comparison and double checks).
-
-More feature will be added in future releases.
-
-All suggestions, issues and bugs are welcomed, since i'm not a programmer and this is made with the help of 2 different AIs (For comparison and double checks).
-
-
-<img width="1275" height="762" alt="image" src="https://github.com/user-attachments/assets/8c4d4cf1-c85c-4a7d-bb7c-d7b4c68a563a" />
-
-<img width="709" height="470" alt="image" src="https://github.com/user-attachments/assets/64efc6f6-d622-41fb-9cc2-459579837917" />
-
-
+**Full Changelog**: https://github.com/Prigioniero0/JACHA/compare/JACHA_1.11.9...Jacha_Console_V1.13.0
